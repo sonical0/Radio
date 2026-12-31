@@ -5,6 +5,8 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { followMovedUrls } from '../model/movedUrls';
+
 export const KEY_CUSTOM = 'customStations';
 export const KEY_BUILTIN_PREFS = 'builtinStationPrefs';
 export const KEY_LAST_STATION = 'lastStationUrl';
@@ -49,7 +51,7 @@ export async function readJson<T>(key: string, fallback: T): Promise<T> {
   try {
     const raw = await AsyncStorage.getItem(key);
     if (raw == null) return fallback;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(followMovedUrls(raw));
     return parsed == null ? fallback : (parsed as T);
   } catch {
     return fallback;
@@ -64,7 +66,8 @@ export async function writeJson(key: string, value: unknown): Promise<void> {
 
 export async function readString(key: string): Promise<string | null> {
   try {
-    return await AsyncStorage.getItem(key);
+    const raw = await AsyncStorage.getItem(key);
+    return raw == null ? null : followMovedUrls(raw);
   } catch {
     return null;
   }

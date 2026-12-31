@@ -87,7 +87,7 @@ Add an entry to `stations.json` (not the JS — `STATIONS` is loaded from this f
 
 **Metadata** is usually automatic: an AzuraCast stream URL (`.../listen/<shortcode>/...`) is enough, `detectMeta()` derives the endpoint. Add a field only to override that:
 
-- `"apiId": 42` — legacy shorthand for station 42 on `stations.fallout.radio`. Still honoured, and what the built-in stations use; there is no reason to write a new one.
+- `"apiId": 42` — legacy shorthand for station 42 on `radio.fallout.radio`. Still read, but the built-in stations no longer use it: the ids were renumbered when the domain moved (December 2026).
 - `"meta": { "type": "azuracast", "url": "https://host/api/nowplaying/42" }` — any AzuraCast instance.
 - `"meta": { "type": "icecast", "url": "https://host/status-json.xsl" }` — Icecast, when the operator has left the endpoint enabled and CORS-open. Most have not.
 - Nothing at all — the station plays, the ticker shows `...`.

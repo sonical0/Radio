@@ -23,6 +23,7 @@ import {
   type RawStation,
   type Station,
 } from '../model/station';
+import { followMovedUrls } from '../model/movedUrls';
 import { probeMeta } from '../net/probeMeta';
 import { resolveStreamUrl } from '../net/resolveStream';
 import { loadLibrary, persist, saveBuiltinPrefs, saveCustomStations, serializeStation } from './library';
@@ -302,7 +303,8 @@ export function useLibrary() {
       return { ok: false, message: "⚠ Lecture du fichier impossible." };
     }
     if (picked == null) return { ok: true, message: '' };
-    const text = picked.text;
+    // Une sauvegarde d'avant le déménagement de fallout.radio doit rester lisible.
+    const text = followMovedUrls(picked.text);
 
     // Une playlist d'un autre lecteur passe par le même bouton : c'est le
     // contenu qui décide, l'extension ne sert qu'à départager.

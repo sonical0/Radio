@@ -5,7 +5,9 @@
 // noms tolérés en lecture (`game` → `group`, `apiId` → `meta`). Un export JSON
 // fait depuis le site doit pouvoir être relu ici sans conversion.
 
-export const API_BASE = 'https://stations.fallout.radio/api/nowplaying/';
+import { isDeadMetaUrl } from './movedUrls';
+
+export const API_BASE = 'https://radio.fallout.radio/api/nowplaying/';
 export const DEFAULT_GROUP = 'DIVERS';
 export const GAIN_MIN = 0.1;
 
@@ -151,15 +153,20 @@ export function detectMeta(url: string): MetaSource | null {
   return null;
 }
 
-/** Précédence : `meta` explicite → `apiId` hérité → déduction depuis l'URL. */
+/**
+ * Précédence : `meta` explicite → déduction depuis l'URL → `apiId` hérité. L'`apiId`
+ * passe en dernier depuis que fallout.radio a renuméroté ses stations : un ancien
+ * numéro afficherait le titre d'une autre.
+ */
 export function normalizeMeta(s: RawStation, url: string): MetaSource | null {
   const m = s.meta as MetaSource | undefined;
-  if (m && typeof m === 'object' && typeof m.url === 'string' && isSafeHttpUrl(m.url)) {
+  if (m && typeof m === 'object' && typeof m.url === 'string' && isSafeHttpUrl(m.url) && !isDeadMetaUrl(m.url)) {
     const type: MetaType = m.type === 'icecast' || m.type === 'shoutcast' ? m.type : 'azuracast';
     return { type, url: m.url };
   }
-  if (s.apiId) return { type: 'azuracast', url: API_BASE + String(s.apiId) };
-  return detectMeta(url);
+  const detected = detectMeta(url);
+  if (detected) return detected;
+  return s.apiId ? { type: 'azuracast', url: API_BASE + String(s.apiId) } : null;
 }
 
 /** Porte d'entrée unique du modèle — rien n'entre dans la liste sans passer ici. */

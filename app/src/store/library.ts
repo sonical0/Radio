@@ -111,7 +111,26 @@ export async function loadLibrary(): Promise<Station[]> {
   const customList = Array.isArray(custom)
     ? custom.filter(isValidStation).map((s) => normalizeStation(s, true))
     : [];
-  return [...list, ...customList];
+  // Une station ajoutée à la main sous l'adresse d'une livrée (la nouvelle adresse
+  // de fallout.radio, le temps que l'app suive) ferait deux lignes de même clé.
+  // On garde la livrée, avec l'étoile de l'autre, et on l'affiche.
+  const byUrl = new Map(list.map((s) => [s.url, s]));
+  const extra: Station[] = [];
+  for (const c of customList) {
+    const b = byUrl.get(c.url);
+    if (!b) {
+      extra.push(c);
+      continue;
+    }
+    if (c.favorite) b.favorite = true;
+    if (!c.hidden) b.hidden = false;
+  }
+  const all = [...list, ...extra];
+  if (extra.length !== customList.length) {
+    await saveBuiltinPrefs(all);
+    await saveCustomStations(all);
+  }
+  return all;
 }
 
 /** Plafond de la rangée de favoris : au-delà, ce ne sont plus de gros boutons. */

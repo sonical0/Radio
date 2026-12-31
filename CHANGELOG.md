@@ -9,6 +9,34 @@ Ordre : **entrée la plus récente en tête**. Plusieurs passes le même jour so
 suffixées `(2)`, `(3)`… la plus haute étant la plus récente (même convention que
 `TANDEM_LOG.md`).
 
+## 2026-12-31 — app v1.8.2 : les stations Fallout reviennent
+
+`stations.fallout.radio` ne répond plus : les onze stations livrées étaient muettes. Elles vivent
+maintenant sur `radio.fallout.radio`, sous d'autres noms courts et d'autres numéros.
+
+### Corrigé
+- **Les onze stations livrées** pointent sur le nouveau domaine ; le titre en cours se déduit de
+  l'URL du flux, les anciens `apiId` sont retirés (les numéros ont changé).
+- **Rien n'est perdu à la mise à jour** : l'URL du flux est la clé des favoris, gains, stations
+  masquées, réveils, titres passés, temps d'écoute et dernière station. Les anciennes adresses
+  sont traduites à la lecture (`app/src/model/movedUrls.ts`), sauvegardes importées comprises.
+- **Une station ajoutée à la main sous la nouvelle adresse** d'une livrée est fondue dans
+  celle-ci, avec son étoile, au lieu de faire deux lignes de même clé.
+
+### Vérifié
+- Les 11 flux et leurs titres répondent ; les 11 adresses de la 1.8.1 se traduisent bien.
+- Sur émulateur, bundle JS de la 1.8.2 dans l'APK 1.8.1 (code natif inchangé), installé
+  par-dessus la 1.8.1 : favori, station masquée et réveil conservés, lecture et titres
+  rétablis ; le réveil posé en 1.8.1 sonne sur le nouveau flux.
+- Dans la version web de l'app : gain, dernière station, titre gardé, temps d'écoute et
+  doublon repris depuis des données de la 1.8.1.
+
+### Limites
+- **Ouvrir l'app une fois après la mise à jour** : le natif garde sa copie des réveils et ne
+  reçoit les nouvelles adresses qu'à ce moment. D'ici là, un réveil sonne avec la sonnerie du
+  téléphone.
+- Les gains n'ont pas été remesurés sur les nouveaux flux.
+
 ## 2026-10-29 (4) — app v1.8.1 : l'étape Maps lisible sur le guidon
 
 Retour du premier essai sur un vrai téléphone (2400×1080, densité 420), en navigation.
